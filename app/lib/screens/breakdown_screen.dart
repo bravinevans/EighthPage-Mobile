@@ -119,7 +119,10 @@ class _BreakdownScreenState extends State<BreakdownScreen> {
         );
       });
     }
-    labelCtrl.dispose();
+    Future<void>.delayed(
+      const Duration(milliseconds: 400),
+      labelCtrl.dispose,
+    );
   }
 
   void _removeTag(String tagId) {

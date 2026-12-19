@@ -1095,6 +1095,7 @@ class _EditorScreenState extends State<EditorScreen> {
                 final synced = _syncScriptFromBlocks();
                 final updated = await widget.onOpenCorkboard!(synced);
                 if (updated != null && mounted) {
+                  _script = updated;
                   _restoreSnapshot(updated.blocks);
                 }
               } else if (val == 'snapshots') {

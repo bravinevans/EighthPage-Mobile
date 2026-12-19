@@ -9,6 +9,19 @@ class BibleScreen extends StatelessWidget {
 
   final Screenplay script;
 
+  static String _formatSampleLine(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.length >= 2) {
+      final startsQuote =
+          trimmed.startsWith('"') || trimmed.startsWith('“');
+      final endsQuote = trimmed.endsWith('"') || trimmed.endsWith('”');
+      if (startsQuote && endsQuote) {
+        return '“${trimmed.substring(1, trimmed.length - 1).trim()}”';
+      }
+    }
+    return '“$trimmed”';
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -50,7 +63,12 @@ class BibleScreen extends StatelessWidget {
             bible.characters.isEmpty
                 ? const Center(child: Text('No speaking characters yet.'))
                 : ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      16,
+                      16,
+                      16 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: bible.characters.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, idx) {
@@ -66,16 +84,19 @@ class BibleScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  c.name,
-                                  style: const TextStyle(
-                                    fontFamily: 'CourierPrime',
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 15,
+                                Expanded(
+                                  child: Text(
+                                    c.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'CourierPrime',
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
@@ -86,7 +107,7 @@ class BibleScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                    '${c.sceneCount} scenes • ${c.dialogueBlockCount} lines • ${c.wordCount}w',
+                                    '${c.sceneCount} ${c.sceneCount == 1 ? 'scene' : 'scenes'} • ${c.dialogueBlockCount} ${c.dialogueBlockCount == 1 ? 'line' : 'lines'} • ${c.wordCount}w',
                                     style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -101,7 +122,7 @@ class BibleScreen extends StatelessWidget {
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
                                   child: Text(
-                                    '“$line”',
+                                    _formatSampleLine(line),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -120,7 +141,12 @@ class BibleScreen extends StatelessWidget {
             bible.locations.isEmpty
                 ? const Center(child: Text('No scene locations yet.'))
                 : ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      16,
+                      16,
+                      16 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: bible.locations.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, idx) {

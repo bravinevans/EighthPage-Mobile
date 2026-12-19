@@ -111,14 +111,17 @@ class _CorkboardScreenState extends State<CorkboardScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                20,
-                20,
-                MediaQuery.viewInsetsOf(ctx).bottom + 24,
-              ),
-              child: Column(
+            final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom +
+                MediaQuery.paddingOf(ctx).bottom;
+            return SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  bottomInset + 24,
+                ),
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -183,6 +186,7 @@ class _CorkboardScreenState extends State<CorkboardScreen> {
                   ),
                 ],
               ),
+              ),
             );
           },
         );
@@ -204,7 +208,10 @@ class _CorkboardScreenState extends State<CorkboardScreen> {
         _rebuildCards();
       });
     }
-    synopsisCtrl.dispose();
+    Future<void>.delayed(
+      const Duration(milliseconds: 400),
+      synopsisCtrl.dispose,
+    );
   }
 
   void _addNewScene() {
@@ -260,7 +267,7 @@ class _CorkboardScreenState extends State<CorkboardScreen> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               Text(
-                '${_script.title}  •  ${_cards.length} Scenes',
+                '${_script.title}  •  ${_cards.length} ${_cards.length == 1 ? 'Scene' : 'Scenes'}',
                 style: TextStyle(
                   fontSize: 11,
                   color: cs.onSurface.withValues(alpha: 0.6),
@@ -314,7 +321,12 @@ class _CorkboardScreenState extends State<CorkboardScreen> {
               child: visibleCards.isEmpty
                   ? const Center(child: Text('No scenes in this act yet.'))
                   : ReorderableListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        12,
+                        16,
+                        32 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       buildDefaultDragHandles: _actFilter == 0,
                       itemCount: visibleCards.length,
                       onReorderItem: _onReorder,
