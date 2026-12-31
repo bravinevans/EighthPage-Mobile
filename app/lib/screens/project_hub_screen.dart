@@ -82,10 +82,10 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
   Screenplay _buildWelcomeScript() {
     final now = DateTime.now();
     return Screenplay(
-      id: 'scr_welcome_draftline',
+      id: 'scr_welcome_eighthpage',
       titlePage: const TitlePageMeta(
         title: 'THE LAST TRAIN OUT (SAMPLE)',
-        author: 'DraftLine Studio',
+        author: 'EighthPage Studio',
       ),
       blocks: const [
         ScriptBlock(
@@ -222,7 +222,7 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
                           ),
                           SizedBox(width: 5),
                           Text(
-                            'DRAFTLINE PRO STUDIO',
+                            'EIGHTHPAGE PRO STUDIO',
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
@@ -2390,9 +2390,9 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
         title: const Text('Privacy Policy'),
         content: const SingleChildScrollView(
           child: Text(
-            '1. Local Storage\nAll screenplays, breakdowns, beat boards, and exports stay locally on your device. DraftLine has no accounts or cloud servers.\n\n'
+            '1. Local Storage\nAll screenplays, breakdowns, beat boards, and exports stay locally on your device. EighthPage has no accounts or cloud servers.\n\n'
             '2. Google AdMob\nOptional rewarded video ads on the free tier use Google AdMob, which may process your Android Advertising ID and ad diagnostics.\n\n'
-            '3. Google Play Billing\nThe one-time Lifetime Pro upgrade (draftline_pro_lifetime) is processed securely by Google Play Billing.\n\n'
+            '3. Google Play Billing\nThe one-time Lifetime Pro upgrade is processed securely by Google Play Billing.\n\n'
             '4. Contact\nbravinevans1@gmail.com\n\n'
             'Full policy:\n$policyUrl',
             style: TextStyle(fontSize: 13, height: 1.45),
@@ -2442,10 +2442,10 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
         elevation: 0,
         title: Row(
           children: [
-            const DraftLineLogoMark(size: 34),
+            const EighthPageLogoMark(size: 34),
             const SizedBox(width: 10),
             const Text(
-              'DraftLine',
+              'EighthPage',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 20,

@@ -1,0 +1,8 @@
+<en-US>
+Initial closed-testing release of DraftLine (v1.0.0):
+- Offline WGA screenplay editor with 12pt Courier Prime formatting and page-eighth tracking
+- Smart slugline chips and instant screenplay element bar
+- Import from PDF, Fountain (.fountain), Final Draft (.fdx), and plain text
+- Hollywood PDF export with WGA Title Page, plus Fountain and FDX export
+- Scene Navigator, Breakdown Tagging & Reports, and WGA Revision Mode
+</en-US>

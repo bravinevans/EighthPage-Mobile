@@ -494,7 +494,7 @@ class _EditorScreenState extends State<EditorScreen> {
     if (!widget.monetization.isPro) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Smart Auto-Format Paste is a DraftLine Pro feature.'),
+          content: Text('Smart Auto-Format Paste is an EighthPage Pro feature.'),
         ),
       );
       return;
@@ -621,7 +621,7 @@ class _EditorScreenState extends State<EditorScreen> {
     if (!widget.monetization.isPro) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Draft Snapshots (Version History) is a DraftLine Pro feature.'),
+          content: Text('Draft Snapshots (Version History) is an EighthPage Pro feature.'),
         ),
       );
       return;
@@ -1113,7 +1113,7 @@ class _EditorScreenState extends State<EditorScreen> {
                 if (nextLocked && !widget.monetization.isPro) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Scene Locking (A/B numbering) is a DraftLine Pro feature.'),
+                      content: Text('Scene Locking (A/B numbering) is an EighthPage Pro feature.'),
                     ),
                   );
                   return;

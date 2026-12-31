@@ -32,16 +32,16 @@ class _TestMonetization extends MonetizationService {
 }
 
 void main() {
-  testWidgets('DraftLine loads starter script and opens studio editor', (tester) async {
+  testWidgets('EighthPage loads starter script and opens studio editor', (tester) async {
     final repo = _InMemoryRepository();
     final monetization = _TestMonetization();
 
     await tester.pumpWidget(
-      DraftLineApp(repository: repo, monetization: monetization),
+      EighthPageApp(repository: repo, monetization: monetization),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('DraftLine'), findsOneWidget);
+    expect(find.text('EighthPage'), findsOneWidget);
     expect(find.text('THE LAST TRAIN OUT'), findsOneWidget);
 
     await tester.tap(find.text('THE LAST TRAIN OUT'));

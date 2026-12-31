@@ -8,11 +8,11 @@ import 'services/monetization_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const DraftLineApp());
+  runApp(const EighthPageApp());
 }
 
-class DraftLineApp extends StatefulWidget {
-  const DraftLineApp({
+class EighthPageApp extends StatefulWidget {
+  const EighthPageApp({
     super.key,
     this.repository,
     this.monetization,
@@ -22,10 +22,10 @@ class DraftLineApp extends StatefulWidget {
   final MonetizationService? monetization;
 
   @override
-  State<DraftLineApp> createState() => _DraftLineAppState();
+  State<EighthPageApp> createState() => _EighthPageAppState();
 }
 
-class _DraftLineAppState extends State<DraftLineApp> {
+class _EighthPageAppState extends State<EighthPageApp> {
   late final ScriptRepository _repository;
   late final MonetizationService _monetization;
   final ThemeMode _themeMode = ThemeMode.light;
@@ -92,7 +92,7 @@ class _DraftLineAppState extends State<DraftLineApp> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('DraftLine Pro Studio'),
+        title: const Text('EighthPage Pro Studio'),
         content: const Text(
           'Scene Index Cards (Corkboard), Script Breakdown Tagging, Final Draft (.fdx) Export, Custom PDF Watermarks, and Industry Revision Colors are included in Lifetime Pro.',
         ),
@@ -142,7 +142,7 @@ class _DraftLineAppState extends State<DraftLineApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DraftLine',
+      title: 'EighthPage',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

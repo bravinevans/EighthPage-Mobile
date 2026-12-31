@@ -222,12 +222,12 @@ class MonetizationService extends ChangeNotifier {
             return;
           }
           _preloadedAd = ad;
-          debugPrint('[DraftLineAds] Preloaded rewarded ad ready');
+          debugPrint('[EighthPageAds] Preloaded rewarded ad ready');
           if (!completer.isCompleted) completer.complete(ad);
         },
         onAdFailedToLoad: (error) {
           _preloadCompleter = null;
-          debugPrint('[DraftLineAds] Preload failed (${error.code}): ${error.message}');
+          debugPrint('[EighthPageAds] Preload failed (${error.code}): ${error.message}');
           if (!completer.isCompleted) completer.complete(null);
         },
       ),
@@ -343,7 +343,7 @@ class MonetizationService extends ChangeNotifier {
     }
     unawaited(_saveProState());
     debugPrint(
-      '[DraftLineAds] Impression recorded (${_adImpressionTimes.length}/$maxRewardedAdsPerHour in past hour)',
+      '[EighthPageAds] Impression recorded (${_adImpressionTimes.length}/$maxRewardedAdsPerHour in past hour)',
     );
   }
 
@@ -372,7 +372,7 @@ class MonetizationService extends ChangeNotifier {
         if (!isHourlyAdCapReached && !isCooldownActive) {
           unawaited(_preloadRewardedAd());
         }
-        debugPrint('[DraftLineAds] Show failed (${error.code}): ${error.message}');
+        debugPrint('[EighthPageAds] Show failed (${error.code}): ${error.message}');
         if (!completer.isCompleted) {
           completer.complete(true);
         }
@@ -398,13 +398,13 @@ class MonetizationService extends ChangeNotifier {
   Future<bool> authorizePdfExport() async {
     final count = recentAdImpressionsCount;
     debugPrint(
-      '[DraftLineAds] authorizePdfExport isPro=$_isPro init=$_adsInitialized cap=$count/$maxRewardedAdsPerHour cooldown=${isCooldownActive ? cooldownRemainingLabel : 'none'} preloaded=${_preloadedAd != null} inFlight=${_preloadCompleter != null}',
+      '[EighthPageAds] authorizePdfExport isPro=$_isPro init=$_adsInitialized cap=$count/$maxRewardedAdsPerHour cooldown=${isCooldownActive ? cooldownRemainingLabel : 'none'} preloaded=${_preloadedAd != null} inFlight=${_preloadCompleter != null}',
     );
     if (_isPro) return true;
 
     if (isCooldownActive) {
       debugPrint(
-        '[DraftLineAds] Post-cap cooldown active ($cooldownRemainingLabel remaining)',
+        '[EighthPageAds] Post-cap cooldown active ($cooldownRemainingLabel remaining)',
       );
       return false;
     }
@@ -415,7 +415,7 @@ class MonetizationService extends ChangeNotifier {
       _nextFreeExportAllowedAt = DateTime.now().add(postCapCooldown);
       unawaited(_saveProState());
       debugPrint(
-        '[DraftLineAds] Hourly cap reached; export granted & 5m cooldown started',
+        '[EighthPageAds] Hourly cap reached; export granted & 5m cooldown started',
       );
       return true;
     }
@@ -429,7 +429,7 @@ class MonetizationService extends ChangeNotifier {
     final fetchedAd = await _preloadRewardedAd().timeout(
       const Duration(seconds: 25),
       onTimeout: () {
-        debugPrint('[DraftLineAds] Timed out waiting 25s for ad');
+        debugPrint('[EighthPageAds] Timed out waiting 25s for ad');
         return null;
       },
     );
@@ -438,7 +438,7 @@ class MonetizationService extends ChangeNotifier {
         _nextFreeExportAllowedAt = DateTime.now().add(postCapCooldown);
         unawaited(_saveProState());
         debugPrint(
-          '[DraftLineAds] AdMob fill cap reached at $recentAdImpressionsCount ads; 5m cooldown started',
+          '[EighthPageAds] AdMob fill cap reached at $recentAdImpressionsCount ads; 5m cooldown started',
         );
       }
       return true;

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
-class DraftLineLogoMark extends StatelessWidget {
-  const DraftLineLogoMark({super.key, this.size = 34});
+class EighthPageLogoMark extends StatelessWidget {
+  const EighthPageLogoMark({super.key, this.size = 34});
   final double size;
 
   @override
@@ -10,12 +10,12 @@ class DraftLineLogoMark extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _DraftLineLogoPainter()),
+      child: CustomPaint(painter: _EighthPageLogoPainter()),
     );
   }
 }
 
-class _DraftLineLogoPainter extends CustomPainter {
+class _EighthPageLogoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;

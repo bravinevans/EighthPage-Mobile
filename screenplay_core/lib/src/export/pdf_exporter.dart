@@ -18,7 +18,7 @@ class PdfExporter {
     final doc = pw.Document(
       title: script.titlePage.title,
       author: script.titlePage.author,
-      creator: 'DraftLine Screenwriting Studio',
+      creator: 'EighthPage Screenwriting Studio',
     );
 
     final regBytes = regularFontData ?? _loadLocalFont('CourierPrime-Regular.ttf');

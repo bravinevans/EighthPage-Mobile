@@ -1,4 +1,4 @@
-package io.github.bravinevans.draftline
+package app.eighthpage.mobile
 
 import android.content.ContentValues
 import android.os.Build
@@ -10,7 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-    private val channelName = "io.github.bravinevans.draftline/downloads"
+    private val channelName = "app.eighthpage.mobile/downloads"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

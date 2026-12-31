@@ -50,10 +50,10 @@ class _StudioIntroScreenState extends State<StudioIntroScreen> {
                 children: [
                   Row(
                     children: [
-                      const DraftLineLogoMark(size: 30),
+                      const EighthPageLogoMark(size: 30),
                       const SizedBox(width: 8),
                       const Text(
-                        'DraftLine',
+                        'EighthPage',
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 17,
