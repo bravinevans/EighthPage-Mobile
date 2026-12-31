@@ -856,12 +856,15 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
     required Map<int, String> mergedCmap,
     required Map<int, String> fontObjToBaseFont,
     required Map<int, Map<int, double>> fontObjToWidths,
+    required Map<String, double> gsResToAlpha,
   }) {
     final len = contentStream.length;
     var i = 0;
     var inText = false;
     var ctm = _PdfMatrix.identity;
-    final ctmStack = <_PdfMatrix>[];
+    var fillLum = 0.0;
+    var fillAlpha = 1.0;
+    final gStateStack = <(_PdfMatrix, double, double)>[];
     var tm = _PdfMatrix.identity;
     var tlm = _PdfMatrix.identity;
     var fontSize = 12.0;
@@ -980,17 +983,22 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
               text.length * charSpace +
               spaceCount * wordSpace) *
           horizScale;
-      final (endDevX, _) = combined.transformPoint(advanceLocal, 0.0);
-      runs.add(
-        _PdfTextRun(
-          pageIndex: pageIndex,
-          x: devX,
-          endX: endDevX >= devX ? endDevX : devX + advanceLocal.abs(),
-          y: devY,
-          fontSize: effectiveSize,
-          text: text,
-        ),
-      );
+      final isRotated = combined.b.abs() > combined.a.abs() * 0.08 ||
+          combined.c.abs() > combined.d.abs() * 0.28;
+      final isWatermarkStyle = fillAlpha < 0.55 || fillLum >= 0.72;
+      if (!isRotated && !isWatermarkStyle) {
+        final (endDevX, _) = combined.transformPoint(advanceLocal, 0.0);
+        runs.add(
+          _PdfTextRun(
+            pageIndex: pageIndex,
+            x: devX,
+            endX: endDevX >= devX ? endDevX : devX + advanceLocal.abs(),
+            y: devY,
+            fontSize: effectiveSize,
+            text: text,
+          ),
+        );
+      }
       tm = _PdfMatrix(1, 0, 0, 1, advanceLocal, 0).multiply(tm);
     }
 
@@ -1104,10 +1112,40 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
       }
 
       if (tok == 'q') {
-        ctmStack.add(ctm);
+        gStateStack.add((ctm, fillLum, fillAlpha));
       } else if (tok == 'Q') {
-        if (ctmStack.isNotEmpty) {
-          ctm = ctmStack.removeLast();
+        if (gStateStack.isNotEmpty) {
+          final prev = gStateStack.removeLast();
+          ctm = prev.$1;
+          fillLum = prev.$2;
+          fillAlpha = prev.$3;
+        }
+      } else if (tok == 'gs' && operands.isNotEmpty) {
+        final nameOp = operands.last;
+        if (nameOp is String && nameOp.startsWith('/')) {
+          final a = gsResToAlpha[nameOp.substring(1)];
+          if (a != null) fillAlpha = a;
+        }
+      } else if (tok == 'g' && operands.isNotEmpty) {
+        final gVal = opNum(operands.length - 1);
+        if (gVal != null) fillLum = gVal.clamp(0.0, 1.0);
+      } else if (tok == 'rg' && operands.length >= 3) {
+        final r = opNum(operands.length - 3);
+        final g = opNum(operands.length - 2);
+        final b = opNum(operands.length - 1);
+        if (r != null && g != null && b != null) {
+          fillLum = (0.299 * r + 0.587 * g + 0.114 * b).clamp(0.0, 1.0);
+        }
+      } else if (tok == 'k' && operands.length >= 4) {
+        final cV = opNum(operands.length - 4);
+        final mV = opNum(operands.length - 3);
+        final yV = opNum(operands.length - 2);
+        final kV = opNum(operands.length - 1);
+        if (cV != null && mV != null && yV != null && kV != null) {
+          final r = (1 - cV) * (1 - kV);
+          final g = (1 - mV) * (1 - kV);
+          final b = (1 - yV) * (1 - kV);
+          fillLum = (0.299 * r + 0.587 * g + 0.114 * b).clamp(0.0, 1.0);
         }
       } else if (tok == 'cm' && operands.length >= 6) {
         final a = opNum(operands.length - 6);
@@ -1199,6 +1237,9 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
   String _extractPlainTextFromPdfBytes(List<int> bytes) {
     final rawLatin = latin1.decode(bytes, allowInvalid: true);
     final fontResToObj = <String, int>{};
+    final gsResToObj = <String, int>{};
+    final gsObjToAlpha = <int, double>{};
+    final gsResToAlpha = <String, double>{};
     final fontObjToCmapObj = <int, int>{};
     final fontObjToBaseFont = <int, String>{};
     final fontObjToWidths = <int, Map<int, double>>{};
@@ -1219,6 +1260,29 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
         final objId = int.tryParse(entry.group(2) ?? '');
         if (resName != null && objId != null) {
           fontResToObj[resName] = objId;
+        }
+      }
+    }
+
+    for (final gm in RegExp(r'/ExtGState\s*<<([\s\S]*?)>>').allMatches(rawLatin)) {
+      final dictBody = gm.group(1) ?? '';
+      for (final entry in RegExp(
+        r'/([A-Za-z0-9_.-]+)\s+(\d+)\s+\d+\s+R',
+      ).allMatches(dictBody)) {
+        final resName = entry.group(1);
+        final objId = int.tryParse(entry.group(2) ?? '');
+        if (resName != null && objId != null) {
+          gsResToObj[resName] = objId;
+        }
+      }
+      for (final entry in RegExp(
+        r'/([A-Za-z0-9_.-]+)\s*<<([\s\S]*?)>>',
+      ).allMatches(dictBody)) {
+        final resName = entry.group(1);
+        final caMatch = RegExp(r'/ca\s+(-?\d+(?:\.\d+)?)').firstMatch(entry.group(2) ?? '');
+        final a = caMatch != null ? double.tryParse(caMatch.group(1)!) : null;
+        if (resName != null && a != null) {
+          gsResToAlpha[resName] = a.clamp(0.0, 1.0);
         }
       }
     }
@@ -1252,6 +1316,15 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
         }
         if (nums.isNotEmpty) {
           arrayObjMap[objNum] = nums;
+        }
+      }
+
+      // ExtGState fill opacity (/ca)
+      if (objNum != -1 && objHeaderAndBody.contains('/ca')) {
+        final caMatch = RegExp(r'/ca\s+(-?\d+(?:\.\d+)?)').firstMatch(objHeaderAndBody);
+        final a = caMatch != null ? double.tryParse(caMatch.group(1)!) : null;
+        if (a != null) {
+          gsObjToAlpha[objNum] = a.clamp(0.0, 1.0);
         }
       }
 
@@ -1384,6 +1457,14 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
       }
     }
 
+    // Resolve indirect /ExtGState /ca references
+    for (final entry in gsResToObj.entries) {
+      final a = gsObjToAlpha[entry.value];
+      if (a != null) {
+        gsResToAlpha[entry.key] = a;
+      }
+    }
+
     // Resolve indirect /Widths N 0 R references
     for (final entry in pendingWidthsRef.entries) {
       final (firstChar, wObj) = entry.value;
@@ -1438,7 +1519,56 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
           mergedCmap: mergedCmap,
           fontObjToBaseFont: fontObjToBaseFont,
           fontObjToWidths: fontObjToWidths,
+          gsResToAlpha: gsResToAlpha,
         );
+      }
+    }
+
+    // Identify repeated edge lines across 3+ pages (opaque running headers/footers)
+    final repeatedEdgeLines = <String>{};
+    if (pagesStreams.length >= 3) {
+      final edgeCounts = <String, int>{};
+      for (var pIdx = 0; pIdx < pagesStreams.length; pIdx++) {
+        final pRuns = runs.where((r) => r.pageIndex == pIdx).toList();
+        if (pRuns.isEmpty) continue;
+        final clusters = <List<_PdfTextRun>>[];
+        for (final run in pRuns) {
+          List<_PdfTextRun>? matched;
+          final tol = (run.fontSize * 0.32).clamp(2.5, 5.5);
+          for (final cl in clusters) {
+            if ((run.y - cl.first.y).abs() <= tol) {
+              matched = cl;
+              break;
+            }
+          }
+          if (matched != null) {
+            matched.add(run);
+          } else {
+            clusters.add([run]);
+          }
+        }
+        clusters.sort((a, b) => b.first.y.compareTo(a.first.y));
+        final pageEdgeSet = <String>{};
+        for (final edgeCl in [clusters.first, clusters.last]) {
+          edgeCl.sort((a, b) => a.x.compareTo(b.x));
+          final txt = edgeCl
+              .map((r) => r.text.trim())
+              .where((t) => t.isNotEmpty)
+              .join(' ')
+              .replaceAll(RegExp(r'\s{2,}'), ' ')
+              .trim()
+              .toUpperCase();
+          if (txt.isNotEmpty &&
+              !RegExp(r'^(INT\.|EXT\.|INT\./EXT\.|I/E\.)').hasMatch(txt)) {
+            pageEdgeSet.add(txt);
+          }
+        }
+        for (final t in pageEdgeSet) {
+          edgeCounts[t] = (edgeCounts[t] ?? 0) + 1;
+        }
+      }
+      for (final e in edgeCounts.entries) {
+        if (e.value >= 3) repeatedEdgeLines.add(e.key);
       }
     }
 
@@ -1519,7 +1649,8 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
           r'^(?:\d+\.?|script\s+pro|page\s+\d+(?:\s+of\s+\d+)?)$',
           caseSensitive: false,
         ).hasMatch(assembled);
-        if (assembled.isNotEmpty && !isRunningStamp) {
+        final isRepeatedEdge = repeatedEdgeLines.contains(assembled.toUpperCase());
+        if (assembled.isNotEmpty && !isRunningStamp && !isRepeatedEdge) {
           rawLines.add(assembled);
         }
       }
@@ -2252,7 +2383,7 @@ class _ProjectHubScreenState extends State<ProjectHubScreen> {
   }
 
   void _showPrivacyPolicyDialog() {
-    const policyUrl = 'https://bravinevans.github.io/DraftLine/privacy.html';
+    const policyUrl = 'https://eighthpage.app/privacy.html';
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(

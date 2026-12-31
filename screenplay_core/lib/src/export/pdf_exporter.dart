@@ -53,17 +53,49 @@ class PdfExporter {
       fontWeight: pw.FontWeight.bold,
     );
 
+    final cleanWatermark = watermarkText?.trim() ?? '';
+    final pageTheme = pw.PageTheme(
+      pageFormat: PdfPageFormat.letter,
+      margin: const pw.EdgeInsets.only(
+        left: 1.5 * PdfPageFormat.inch,
+        right: 1.0 * PdfPageFormat.inch,
+        top: 1.0 * PdfPageFormat.inch,
+        bottom: 1.0 * PdfPageFormat.inch,
+      ),
+      buildBackground: (context) {
+        if (cleanWatermark.isEmpty) return pw.SizedBox.shrink();
+        return pw.FullPage(
+          ignoreMargins: true,
+          child: pw.Center(
+            child: pw.Transform.rotateBox(
+              angle: 0.78539816339, // +45 deg
+              child: pw.Opacity(
+                opacity: 0.14,
+                child: pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 48),
+                  child: pw.FittedBox(
+                    fit: pw.BoxFit.scaleDown,
+                    child: pw.Text(
+                      cleanWatermark.toUpperCase(),
+                      style: boldStyle.copyWith(
+                        fontSize: 56,
+                        color: PdfColors.grey500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
     // 1. WGA Standard Title Page
     if (includeTitlePage) {
       doc.addPage(
         pw.Page(
-          pageFormat: PdfPageFormat.letter,
-          margin: const pw.EdgeInsets.only(
-            left: 1.5 * PdfPageFormat.inch,
-            right: 1.0 * PdfPageFormat.inch,
-            top: 1.0 * PdfPageFormat.inch,
-            bottom: 1.0 * PdfPageFormat.inch,
-          ),
+          pageTheme: pageTheme,
           build: (context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
@@ -118,13 +150,7 @@ class PdfExporter {
     // 2. Script Body Pages (US Letter 8.5"x11", 1.5" left margin, 1.0" top/right/bottom)
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
-        margin: const pw.EdgeInsets.only(
-          left: 1.5 * PdfPageFormat.inch,
-          right: 1.0 * PdfPageFormat.inch,
-          top: 1.0 * PdfPageFormat.inch,
-          bottom: 1.0 * PdfPageFormat.inch,
-        ),
+        pageTheme: pageTheme,
         header: (context) {
           final scriptPage =
               includeTitlePage ? context.pageNumber - 1 : context.pageNumber;
@@ -133,22 +159,6 @@ class PdfExporter {
             alignment: pw.Alignment.centerRight,
             margin: const pw.EdgeInsets.only(bottom: 12),
             child: pw.Text('$scriptPage.', style: baseStyle),
-          );
-        },
-        footer: (context) {
-          if (watermarkText == null || watermarkText.trim().isEmpty) {
-            return pw.SizedBox.shrink();
-          }
-          return pw.Container(
-            alignment: pw.Alignment.center,
-            margin: const pw.EdgeInsets.only(top: 8),
-            child: pw.Text(
-              watermarkText.toUpperCase(),
-              style: baseStyle.copyWith(
-                fontSize: 9,
-                color: PdfColors.grey500,
-              ),
-            ),
           );
         },
         build: (context) {
