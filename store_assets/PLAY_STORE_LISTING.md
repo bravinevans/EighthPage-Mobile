@@ -1,16 +1,16 @@
-# Google Play Console Copy — DraftLine
+# Google Play Console Copy — EighthPage
 
 ## App Details
-- **App Name (28/30):** DraftLine: Screenplay Writer
+- **App Name (29/30):** EighthPage: Screenplay Writer
 - **Short Description (79/80):** Offline WGA screenplay editor. Write & export Hollywood PDF, FDX, and Fountain.
 - **Category:** Productivity
 - **Contact Email:** bravinevans1@gmail.com
-- **Privacy Policy URL:** https://bravinevans.github.io/DraftLine/privacy.html
+- **Privacy Policy URL:** https://eighthpage.app/privacy.html
 
 ## Full Description
 Write, format, and break down WGA-standard screenplays completely offline—with zero subscriptions and zero cloud lock-in.
 
-DraftLine is a focused, offline-first screenplay studio built for screenwriters, filmmakers, and playwrights who want desktop-grade formatting on Android without monthly fees.
+EighthPage is a focused, offline-first screenplay studio built for screenwriters, filmmakers, and playwrights who want desktop-grade formatting on Android without monthly fees.
 
 INDUSTRY-STANDARD SCREENPLAY EDITOR
 - 12pt Courier Prime typography calibrated to standard US Letter (8.5" × 11") screenplay margins and page-eighth counts.
@@ -32,7 +32,7 @@ STUDIO PRODUCTION & BREAKDOWN TOOLS
 FAIR PRICING — NO SUBSCRIPTIONS
 - Write unlimited screenplays and manage your local project library completely free, offline.
 - Export Hollywood PDF and Fountain (.fountain) files free by watching a short optional ad.
-- Unlock DraftLine Pro Studio once ($2 lifetime) for zero ads, Final Draft (.fdx) export, Beat Board & Scene Index Cards, Shooting Script Scene Locking (4A, 4B), Draft Snapshots, Smart Auto-Format Paste, and custom PDF watermarks.
+- Unlock EighthPage Pro Studio once ($2 lifetime) for zero ads, Final Draft (.fdx) export, Beat Board & Scene Index Cards, Shooting Script Scene Locking (4A, 4B), Draft Snapshots, Smart Auto-Format Paste, and custom PDF watermarks.
 
 ## Data Safety & App Content Answers
 - **Data Collected:** Yes (Google AdMob & Google Play Billing SDKs only)
